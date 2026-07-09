@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>Countries Explorer</title>
+</head>
+<style>
+    /* ===== RESET & BASE ===== */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+        min-height: 100vh;
+        color: #e0e0e0;
+        padding-bottom: 60px;
+    }
+
+    /* ===== NAVBAR ===== */
+    nav {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        padding: 20px 30px;
+        background: rgba(15, 12, 41, 0.85);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    /* ===== INPUT ===== */
+    #inputElement {
+        width: 320px;
+        padding: 12px 20px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.06);
+        color: #f0f0f0;
+        font-size: 15px;
+        font-family: 'Inter', sans-serif;
+        outline: none;
+        transition: all 0.3s ease;
+    }
+
+    #inputElement::placeholder {
+        color: rgba(255, 255, 255, 0.35);
+    }
+
+    #inputElement:focus {
+        border-color: #7c5cbf;
+        background: rgba(255, 255, 255, 0.1);
+        box-shadow: 0 0 0 3px rgba(124, 92, 191, 0.25);
+    }
+
+    /* ===== BUTTONS ===== */
+    nav button {
+        padding: 12px 22px;
+        border: none;
+        border-radius: 12px;
+        font-family: 'Inter', sans-serif;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        letter-spacing: 0.3px;
+    }
+
+    nav button:nth-of-type(1) {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: #fff;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.35);
+    }
+
+    nav button:nth-of-type(1):hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 25px rgba(102, 126, 234, 0.5);
+    }
+
+    nav button:nth-of-type(2) {
+        background: linear-gradient(135deg, #f093fb, #f5576c);
+        color: #fff;
+        box-shadow: 0 4px 15px rgba(245, 87, 108, 0.3);
+    }
+
+    nav button:nth-of-type(2):hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 25px rgba(245, 87, 108, 0.5);
+    }
+
+    nav button:nth-of-type(3) {
+        background: linear-gradient(135deg, #43e97b, #38f9d7);
+        color: #1a1a2e;
+        box-shadow: 0 4px 15px rgba(67, 233, 123, 0.3);
+    }
+
+    nav button:nth-of-type(3):hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 25px rgba(67, 233, 123, 0.5);
+    }
+
+    nav button:active {
+        transform: translateY(0px);
+    }
+
+    /* ===== COUNTRY CARDS GRID ===== */
+    #root {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 24px;
+        padding: 40px 30px;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    /* ===== COUNTRY CARD ===== */
+    .country-card {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 20px;
+        padding: 28px 24px;
+        text-align: center;
+        transition: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .country-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #667eea, #764ba2, #f093fb, #43e97b);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .country-card:hover {
+        transform: translateY(-8px);
+        border-color: rgba(255, 255, 255, 0.15);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4),
+            0 0 40px rgba(124, 92, 191, 0.1);
+    }
+
+    .country-card:hover::before {
+        opacity: 1;
+    }
+
+    .country-card p {
+        margin-bottom: 12px;
+    }
+
+    .country-card img {
+        border-radius: 10px;
+        object-fit: cover;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        transition: transform 0.3s ease;
+        width: 70px;
+        height: 50px;
+    }
+
+    .country-card:hover img {
+        transform: scale(1.1);
+    }
+
+    .country-card h2 {
+        font-size: 14px;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.75);
+        margin: 8px 0;
+        line-height: 1.5;
+    }
+
+    .country-card h2:first-of-type {
+        font-size: 18px;
+        font-weight: 700;
+        color: #ffffff;
+        margin-top: 14px;
+    }
+
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.02);
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: rgba(124, 92, 191, 0.4);
+        border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: rgba(124, 92, 191, 0.6);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 600px) {
+        nav {
+            padding: 16px;
+            gap: 10px;
+        }
+
+        #inputElement {
+            width: 100%;
+        }
+
+        nav button {
+            flex: 1;
+            min-width: 100px;
+            padding: 10px 14px;
+            font-size: 13px;
+        }
+
+        #root {
+            grid-template-columns: 1fr;
+            padding: 20px 16px;
+        }
+    }
+</style>
+
+<body>
+    <!-- Wrapped your controls in a <nav> for styling -->
+    <nav>
+        <input type="text" oninput="searchCountries()" id="inputElement" placeholder="Search countries...">
+        <button onclick="backgroundColor()">background-color</button>
+        <button onclick="sortByName()">sort by name</button>
+        <button onclick="population()">sort by population</button>
+    </nav>
+    <div id="root">
+    </div>
+</body>
+
+</html>
+<script src="index.js"></script>
+<script>
+
+
+    let inputValue1 = document.getElementById('inputElement')
+    let preview = document.getElementById('root')
+
+    countries_data.forEach((countries) => {
+        preview.innerHTML +=
+            `<div class ="country-card">
+         <p> <img width="50px" height="50px" src="${countries.flag}"> </p> 
+         <h2> Name: ${countries.name} </h2>
+         <h2> Population: ${countries.population} </h2>
+         <h2> Languages: ${countries.languages} </h2>
+         </div>`;
+    });
+    function searchCountries() {
+        let inputValue = inputValue1.value.trim().toLowerCase()
+        let filterCountries = countries_data.filter((country) => {
+            return country.name.toLowerCase().includes(inputValue)
+        })
+        // preview.innerHTML = ''
+        if (filterCountries.length === 0) {
+            preview.innerHTML = 'product does not exist'
+
+        } else {
+            preview.innerHTML = ''
+            filterCountries.forEach((countries) => {
+                preview.innerHTML += `<div class ="country-card">
+         <p> <img width="50px" height="50px" src="${countries.flag}"> </p> 
+         <h2> Name: ${countries.name} </h2>
+         <h2> Population: ${countries.population} </h2>
+         <h2> Languages: ${countries.languages} </h2>
+         </div>`})
+
+
+
+
+
+        }
+    }
+    
+
+
+        function backgroundColor() {
+    if (document.body.style.background === 'white') {
+        document.body.style.background = ''  
+    } else {
+        document.body.style.background = 'white'
+    }
+}
+
+    
+
+    function population() {
+        let inputValue = inputValue1.value.trim().toLowerCase()
+        let filteredPopulation = countries_data.sort((populations, i) => i.population - populations.population)
+
+        preview.innerHTML = ''
+        filteredPopulation.forEach((countries) => {
+            preview.innerHTML += `<div class ="country-card">
+         <p> <img width="50px" height="50px" src="${countries.flag}"> </p> 
+         <h2> Name: ${countries.name} </h2>
+         <h2> Population: ${countries.population} </h2>
+         <h2> Languages: ${countries.languages} </h2>
+         </div>`
+        })
+
+
+    }
+function sortByName() {
+    let filteredNames = countries_data.sort((a, b) => a.name > b.name ? 1 : -1)
+
+    preview.innerHTML = ''
+    filteredNames.forEach((countries) => {
+        preview.innerHTML += `<div class="country-card">
+         <p> <img width="50px" height="50px" src="${countries.flag}"> </p> 
+         <h2> Name: ${countries.name} </h2>
+         <h2> Population: ${countries.population} </h2>
+         <h2> Languages: ${countries.languages} </h2>
+         </div>`
+    })
+}
+    
+
+
+</script>
